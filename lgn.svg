@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="30px" height="30px" viewBox="0 0 30 30" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>Group 3</title>
+    <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="MacBook-Air-13&quot;-M2" transform="translate(-1422.000000, -215.000000)" stroke="#000000" stroke-width="2">
+            <g id="Group-5" transform="translate(1405.000000, 139.000000)">
+                <g id="Group-6" transform="translate(17.000000, 21.000000)">
+                    <g id="Group-3" transform="translate(0.000000, 55.000000)">
+                        <path d="M15,16 C18.8659932,16 22.3659932,17.5670034 24.8994949,20.1005051 C26.1891495,21.3901596 27.228541,22.9301445 27.9381627,24.6414693 C28.5013459,25.9996429 28.8566525,27.4657124 28.9648613,29 L1.0351387,29 C1.14334753,27.4657124 1.49865405,25.9996429 2.06183731,24.6414693 C2.77145903,22.9301445 3.81085051,21.3901596 5.10050506,20.1005051 C7.63400675,17.5670034 11.1340068,16 15,16 Z" id="Oval"></path>
+                        <circle id="Oval" cx="15" cy="7.5" r="6.5"></circle>
+                    </g>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>

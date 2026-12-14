@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PLATTÓ Jewellery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+  <style>
+    html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 150vh;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: transparent; /* Убираем сплошную заливку, перекрывающую фон */
+  color: #141820;
+}
+
+#dichroic-film {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0; /* Поднимаем фон с -1 на 0, чтобы body его не прятал */
+  display: block;
+  pointer-events: none;
+}
+
+/* Поднимаем контент над фоном */
+.hero-brand,
+.page-content {
+  position: relative;
+  z-index: 1;
+}
+
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 100;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px 32px;
+      box-sizing: border-box;
+      background: transparent;
+      pointer-events: none;
+    }
+
+    .header-brand {
+     position: absolute;
+     left: 32px;
+     top: 50%;
+     display: flex;
+     align-items: center;
+     gap: 10px;
+     text-decoration: none;
+     pointer-events: none;
+     opacity: 0;
+     transform: translateY(calc(-50% - 10px));
+     transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    /* Появляется, когда большое лого уходит за верхнюю границу экрана */
+    .header-brand.is-visible {
+     opacity: 1;
+     transform: translateY(-50%);
+     pointer-events: auto;
+    }
+
+    /* Мини-версия логотипа PLATTÓ */
+    .mini-logo-img {
+     height: 24px;
+     width: auto;
+     display: block;
+     margin-top: -2px; 
+    }
+
+    /* Надпись jewellery шрифтом Nanum Pen Script и цветом #8ee53f */
+    .mini-jewellery {
+     font-family: 'Nanum Pen Script', cursive;
+     font-size: 32px;
+     font-weight: 400;
+     color: #000000;
+     letter-spacing: 0.04em;
+     line-height: 1;
+    }
+
+    /* Адаптация для узких экранов, чтобы логотип и кнопки меню не наезжали друг на друга */
+    @media (max-width: 768px) {
+     .site-header {
+       justify-content: space-between;
+      padding: 16px 20px;
+     }
+     .header-brand {
+       position: static;
+       order: -1;
+       top: auto;
+       transform: translateY(-10px);
+     }
+     .header-brand.is-visible {
+       transform: translateY(0);
+     }
+     .nav-links {
+       gap: 20px;
+     }
+
+     .nav-links--light {
+       left: auto;
+       right: 20px;
+       transform: translateY(-50%);
+     }
+
+     .mini-logo-img {
+       height: 19px;
+     }
+     .mini-jewellery {
+       font-size: 21px;
+     }
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 64px;
+      pointer-events: auto;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: #000000;
+      font-size: 24px;
+      font-weight: 250;
+      letter-spacing: 0.01em;
+      text-transform: uppercase;
+      line-height: 1.5;
+      transition: opacity 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      opacity: 0.6;
+    }
+
+    /* Белый слой-клон, наложенный ровно поверх основного меню */
+    .nav-links--light {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      clip-path: polygon(0 0, 0 0, 0 0, 0 0);
+      -webkit-clip-path: polygon(0 0, 0 0, 0 0, 0 0);
+    }
+
+    .nav-links--light a {
+      color: #ffffff; /* Контрастный белый цвет */
+    }
+
+    /* Выезжающий поиск в правом углу хедера */
+    .header-search {
+      position: absolute;
+      right: 32px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: center;
+      pointer-events: auto;
+      z-index: 105;
+    }
+
+    .header-search-input {
+      width: 0;
+      opacity: 0;
+      padding: 8px 0;
+      margin-right: 0;
+      border: 1px solid transparent;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: #141820;
+      font-family: inherit;
+      font-size: 15px;
+      outline: none;
+      pointer-events: none;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.25s ease,
+                  padding 0.35s ease,
+                  margin-right 0.35s ease,
+                  border-color 0.25s ease;
+    }
+
+    .header-search-input::placeholder {
+      color: rgba(20, 24, 32, 0.5);
+    }
+
+    .header-search.is-open .header-search-input {
+      width: 240px;
+      opacity: 1;
+      padding: 8px 16px;
+      margin-right: 8px;
+      border-color: rgba(229, 63, 226, 0.5);
+      box-shadow: 0 8px 24px rgba(20, 28, 45, 0.12);
+      pointer-events: auto;
+    }
+
+    .header-search-btn {
+      background: none;
+      border: none;
+      padding: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #000000;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .header-search-btn:hover {
+      opacity: 0.65;
+      transform: scale(1.1);
+    }
+
+    .header-search-btn svg {
+      width: 24px;
+      height: 24px;
+      display: block;
+    }
+
+    @media (max-width: 768px) {
+      .header-search {
+        right: 20px;
+      }
+      .header-search.is-open .header-search-input {
+        width: 170px;
+        font-size: 14px;
+      }
+      .header-search-btn svg {
+        width: 20px;
+        height: 20px;
+      }
+    }
+
+        /* ================= ПОЛНОЭКРАННЫЙ 3D-БЛОК (HERO) ================= */
+    .hero-brand {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      min-height: 600px;
+      overflow: hidden;
+      box-sizing: border-box;
+      padding: 80px 6vw 42px 6vw;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    /* Задний фон (коридор) — лёгкое размытие глубины и винтажная цветокоррекция */
+    .back-mainphoto {
+      position: absolute;
+      inset: -5%;
+      width: 110%;
+      height: 110%;
+      background-image: url('back-mainphoto.png');
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+      filter: brightness(0.76) contrast(0.92) sepia(0.22) blur(2.5px);
+      z-index: 1;
+      will-change: transform;
+    }
+
+    /* Лёгкая виньетка для глубины и читаемости хедера */
+    .hero-brand::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: linear-gradient(
+        180deg,
+        rgba(20, 24, 32, 0.25) 0%,
+        rgba(20, 24, 32, 0) 35%,
+        rgba(20, 24, 32, 0.35) 100%
+      );
+    }
+
+    /* Передний план (девушка) — мягкое приглушение и плёночный оттенок */
+    .front-mainphoto {
+      position: absolute;
+      bottom: -92%;
+      left: 50%;
+      transform: translateX(-50%);
+      height: 332vh;
+      max-height: 2000px;
+      width: auto;
+      max-width: none;
+      object-fit: contain;
+      object-position: bottom center;
+      z-index: 2;
+      pointer-events: none;
+      filter: brightness(0.86) contrast(0.95) sepia(0.14) drop-shadow(0 18px 36px rgba(0, 0, 0, 0.55));
+      will-change: transform;
+    }
+
+    /* Маска затемнения, виньетки и состаренного плёночного зерна поверх обоих фото */
+    .hero-vintage-mask {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(22, 31, 26, 0.042) 25%, rgba(14, 12, 11, 0.242) 100%),
+        linear-gradient(180deg, rgba(17, 32, 24, 0.105) 0%, rgba(25, 39, 18, 0.18) 50%, rgba(24, 46, 36, 0.55) 100%);
+      mix-blend-mode: multiply;
+    }
+
+    /* Текстура мелкого плёночного зерна и лёгкой пыли */
+    .hero-vintage-mask::after {
+      content: "";
+      position: absolute;
+      inset: -50%;
+      width: 200%;
+      height: 200%;
+      opacity: 0.18;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://w3.org id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");
+      animation: filmGrain 0.45s steps(2) infinite;
+    }
+
+    @keyframes filmGrain {
+      0% { transform: translate(0, 0); }
+      25% { transform: translate(-2%, 1%); }
+      50% { transform: translate(1%, -2%); }
+      75% { transform: translate(-1%, -1%); }
+      100% { transform: translate(2%, 1%); }
+    }
+
+    /* Большое лого внизу поверх композиции */
+    .hero-brand .logo-container {
+      position: relative;
+      z-index: 4;
+      width: 100%;
+      max-width: 1180px;
+    }
+
+    @media (max-width: 768px) {
+      .hero-brand {
+        padding-bottom: 34px;
+      }
+      .front-mainphoto {
+        height: 82vh;
+      }
+    }
+
+    .floating-toolbar {
+      position: fixed;
+      right: 0;
+      bottom: 100px;
+      z-index: 90;
+      background: rgb(255, 255, 255);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 4px 0 0 4px;
+      padding: 12px 24px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      box-shadow: -4px 10px 25px rgba(90, 90, 90, 0.25);
+    }
+
+    .toolbar-btn {
+      background: none;
+      border: none;
+      padding: 4px;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .toolbar-btn:hover { transform: scale(1.12); }
+    .toolbar-btn img { width: 22px; height: 22px; display: block; }
+
+    .page-content {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 24px 80px;
+      box-sizing: border-box;
+    }
+
+    .glass-card {
+      max-width: 580px;
+      padding: 40px 44px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(20px) saturate(140%);
+      -webkit-backdrop-filter: blur(20px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 20px 40px rgba(20, 28, 45, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .glass-card h1 { margin: 0 0 16px; font-size: 32px; line-height: 1.2; color: #0f131a; }
+    .glass-card p { margin: 0 0 28px; font-size: 17px; line-height: 1.6; color: #2c3545; }
+
+    .btn {
+      display: inline-block;
+      padding: 12px 24px;
+      border-radius: 12px;
+      background: #141820;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 15px;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .btn:hover { background: #272f3d; transform: translateY(-1px); }
+
+    @media (max-width: 640px) {
+      .nav-links { gap: 24px; }
+      .nav-links a { font-size: 11px; letter-spacing: 0.18em; }
+      .floating-toolbar {
+        top: auto; bottom: 20px; right: 50%; transform: translateX(50%);
+        flex-direction: row; border-radius: 16px; padding: 12px 24px; gap: 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="dichroic-film"></canvas>
+
+  <header class="site-header">
+    <!-- Основной слой меню (темный текст над фоном и светлым контентом) -->
+    <nav class="nav-links">
+      <a href="#catalog">КАТАЛОГ</a>
+      <a href="#about">О НАС</a>
+      <a href="#info">ИНФО</a>
+    </nav>
+
+    <!-- Белый слой-дубликат (проявляется только в границах темного контента) -->
+    <nav class="nav-links nav-links--light" aria-hidden="true">
+       <a href="#catalog">КАТАЛОГ</a>
+       <a href="#about">О НАС</a>
+       <a href="#info">ИНФО</a>
+    </nav>
+
+    <!-- Ваш мини-логотип слева при скролле -->
+    <a href="#" class="header-brand" aria-label="PLATTÓ Jewellery — наверх">
+      <img src="logo.svg" alt="PLATTÓ" class="mini-logo-img">
+      <span class="mini-jewellery">jewellery</span>
+    </a>
+
+    <!-- Выезжающий поиск в правом углу хедера -->
+    <div class="header-search" id="headerSearch">
+      <input type="search" class="header-search-input" id="headerSearchInput" placeholder="Поиск по каталогу..." aria-label="Поиск по каталогу">
+      <button type="button" class="header-search-btn" id="headerSearchBtn" title="Поиск" aria-label="Поиск">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="10.5" cy="10.5" r="7.5"></circle>
+          <line x1="16" y1="16" x2="21.5" y2="21.5"></line>
+        </svg>
+      </button>
+    </div>
+
+  </header>
+
+  <aside class="floating-toolbar" aria-label="Панель пользователя">
+    <button class="toolbar-btn" title="Личный кабинет"><img src="lgn.svg" alt="Кабинет"></button>
+  </aside>
+
+  <section class="hero-brand" id="heroBrand">
+    <div class="back-mainphoto" id="backMainPhoto" aria-hidden="true"></div>
+    <img src="front-mainphoto.png" alt="PLATTÓ Jewellery" class="front-mainphoto" id="frontMainPhoto">
+    <div class="hero-vintage-mask" aria-hidden="true"></div>
+
+    <div class="logo-container">
+      <img src="logo.svg" alt="PLATTÓ" class="logo-img">
+      <div class="jewellery-stack" aria-hidden="true">
+        <span class="upper">JEWELLERY</span>
+      </div>
+    </div>
+  </section>
+
+
+  <main class="page-content">
+    
+  </main>
+
+ <script>
+window.addEventListener('DOMContentLoaded', () => {
+  // === 1. ЛОГИКА ХЭДДЕРА (МИНИ-ЛОГОТИП И КОНТРАСТ МЕНЮ) ===
+  const heroLogo = document.querySelector('.logo-container');
+  const headerBrand = document.querySelector('.header-brand');
+  const lightNav = document.querySelector('.nav-links--light');
+  const bigLogo = document.querySelector('.logo-img');
+
+  function updateHeaderOnScroll() {
+    // Появление мини-логотипа слева
+    if (heroLogo && headerBrand) {
+      headerBrand.classList.toggle('is-visible', heroLogo.getBoundingClientRect().bottom <= 0);
+    }
+
+    // Попиксельный контраст кнопок навигации поверх большого логотипа
+    if (lightNav && bigLogo) {
+      const navRect = lightNav.getBoundingClientRect();
+      const logoRect = bigLogo.getBoundingClientRect();
+      const isOverlapping = logoRect.bottom > navRect.top && logoRect.top < navRect.bottom;
+
+      if (!isOverlapping || logoRect.width === 0) {
+        lightNav.style.webkitMaskSize = '0px 0px';
+        lightNav.style.maskSize = '0px 0px';
+      } else {
+        const sizeValue = `${logoRect.width}px ${logoRect.height}px`;
+        const posValue = `${logoRect.left - navRect.left}px ${logoRect.top - navRect.top}px`;
+        lightNav.style.webkitMaskSize = sizeValue;
+        lightNav.style.maskSize = sizeValue;
+        lightNav.style.webkitMaskPosition = posValue;
+        lightNav.style.maskPosition = posValue;
+      }
+    }
+  }
+
+  window.addEventListener('scroll', updateHeaderOnScroll, { passive: true });
+  window.addEventListener('resize', updateHeaderOnScroll);
+  updateHeaderOnScroll();
+
+  // === 2. ПАНЕЛЬ НАСТРОЕК ФОНА ===
+  const panel = document.getElementById('shaderControls');
+  const toggleBtn = document.getElementById('controlsToggle');
+  if (toggleBtn && panel) {
+    toggleBtn.addEventListener('click', () => panel.classList.toggle('is-collapsed'));
+  }
+
+  // === 3. АНИМИРОВАННЫЙ WEBGL-ФОН ===
+  const canvas = document.getElementById('dichroic-film');
+  const gl = canvas && (canvas.getContext('webgl') || canvas.getContext('experimental-webgl'));
+  if (!gl) return;
+
+  const vsSource = `attribute vec2 position; void main() { gl_Position = vec4(position, 0.0, 1.0); }`;
+  const fsSource = `
+    precision highp float;
+    uniform vec2 u_resolution; uniform float u_time; uniform vec2 u_mouse;
+    uniform vec3 u_base; uniform vec3 u_col1; uniform vec3 u_col2; uniform vec3 u_col3;
+    uniform float u_speed; uniform float u_scale; uniform float u_intensity; uniform float u_specular;
+
+    mat2 rot(float a) { float s = sin(a), c = cos(a); return mat2(c, -s, s, c); }
+
+    void main() {
+      vec2 uv = (gl_FragCoord.xy - 0.5 * u_resolution.xy) / min(u_resolution.x, u_resolution.y);
+      float t = u_time * u_speed;
+      float mouseGlow = exp(-length(uv - u_mouse * 0.65) * 2.2);
+
+      vec2 p = uv * u_scale - u_mouse * 0.15;
+      float fold = 0.0; float amp = 0.55;
+      for (int i = 0; i < 4; i++) {
+        p *= rot(0.85 + float(i) * 0.4 + u_mouse.x * 0.06);
+        vec2 shift = vec2(sin(t + float(i)), cos(t * 0.8 - float(i))) * 0.6 + u_mouse * 0.12;
+        fold += pow(1.0 - abs(sin(p.x + shift.x + cos(p.y * 1.3 + shift.y))), 3.0) * amp;
+        p *= 1.65; amp *= 0.55;
+      }
+
+      float phase = fold * 6.5 + uv.x * 1.5 - uv.y * 1.2 + t * 0.5 + dot(uv - u_mouse, normalize(u_mouse + vec2(0.001))) * 2.4;
+      vec3 iridescence = mix(mix(u_col1, u_col2, 0.5 + 0.5 * sin(phase)), u_col3, 0.5 + 0.5 * cos(phase * 1.4 + 1.0));
+      vec3 color = mix(u_base, iridescence, clamp(fold * 1.15, 0.0, u_intensity));
+      color += vec3(1.0, 0.96, 0.92) * smoothstep(0.68 - mouseGlow * 0.12, 0.95, fold) * (u_specular + mouseGlow * 0.35);
+
+      gl_FragColor = vec4(clamp(color, 0.0, 1.0), 1.0);
+    }
+  `;
+
+  const mkShader = (type, src) => {
+    const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh); return sh;
+  };
+  const program = gl.createProgram();
+  gl.attachShader(program, mkShader(gl.VERTEX_SHADER, vsSource));
+  gl.attachShader(program, mkShader(gl.FRAGMENT_SHADER, fsSource));
+  gl.linkProgram(program); gl.useProgram(program);
+
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
+  const pos = gl.getAttribLocation(program, 'position');
+  gl.enableVertexAttribArray(pos); gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
+
+  const locs = {};
+  ['resolution', 'time', 'mouse', 'base', 'col1', 'col2', 'col3', 'speed', 'scale', 'intensity', 'specular'].forEach(name => {
+    locs[name] = gl.getUniformLocation(program, 'u_' + name);
+  });
+
+  const hexToRgb = hex => {
+    const n = parseInt(hex.slice(1), 16);
+    return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255];
+  };
+
+  const state = {
+    base: hexToRgb('#dd361d'), col1: hexToRgb('#ff8c59'), col2: hexToRgb('#ffadb8'), col3: hexToRgb('#ffeb8c'),
+    speed: 0.25, scale: 2.2, intensity: 0.65, specular: 0.70
+  };
+
+  ['Base', 'Col1', 'Col2', 'Col3'].forEach(k => {
+    const inp = document.getElementById('u' + k);
+    if (inp) inp.addEventListener('input', e => state[k.toLowerCase()] = hexToRgb(e.target.value));
+  });
+
+  ['Speed', 'Scale', 'Intensity', 'Specular'].forEach(k => {
+    const inp = document.getElementById('u' + k);
+    const valEl = document.getElementById('val' + k);
+    if (inp) inp.addEventListener('input', e => {
+      const v = parseFloat(e.target.value);
+      state[k.toLowerCase()] = v;
+      if (valEl) valEl.textContent = v.toFixed(2);
+    });
+  });
+
+  const presets = {
+    terracotta: { base: '#dd361d', col1: '#ff8c59', col2: '#ffadb8', col3: '#ffeb8c' },
+    chameleon:  { base: '#dd361d', col1: '#19f2e0', col2: '#7359ff', col3: '#a6ff73' },
+    pearl:      { base: '#eef2f7', col1: '#73faf2', col2: '#fa8cd1', col3: '#fcf299' },
+    dark:       { base: '#141820', col1: '#00f2d9', col2: '#f226a6', col3: '#734dff' }
+  };
+
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = presets[btn.dataset.preset];
+      if (!p) return;
+      ['base', 'col1', 'col2', 'col3'].forEach(k => {
+        state[k] = hexToRgb(p[k]);
+        const inp = document.getElementById('u' + k.charAt(0).toUpperCase() + k.slice(1));
+        if (inp) inp.value = p[k];
+      });
+    });
+  });
+
+  let tm = { x: 0, y: 0 }, cm = { x: 0, y: 0 };
+  const move = (x, y) => { tm.x = (x / window.innerWidth) * 2 - 1; tm.y = -((y / window.innerHeight) * 2 - 1); };
+  window.addEventListener('mousemove', e => move(e.clientX, e.clientY));
+  window.addEventListener('touchmove', e => { const t = e.touches && e.touches.item(0); if (t) move(t.clientX, t.clientY); }, { passive: true });
+
+  const resize = () => {
+    canvas.width = window.innerWidth * Math.min(window.devicePixelRatio || 1, 2);
+    canvas.height = window.innerHeight * Math.min(window.devicePixelRatio || 1, 2);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+  };
+  window.addEventListener('resize', resize);
+  resize();
+
+  (function render(now) {
+    cm.x += (tm.x - cm.x) * 0.05; cm.y += (tm.y - cm.y) * 0.05;
+    gl.uniform2f(locs.resolution, canvas.width, canvas.height);
+    gl.uniform1f(locs.time, now * 0.001);
+    gl.uniform2f(locs.mouse, cm.x, cm.y);
+    gl.uniform3fv(locs.base, state.base); gl.uniform3fv(locs.col1, state.col1);
+    gl.uniform3fv(locs.col2, state.col2); gl.uniform3fv(locs.col3, state.col3);
+    gl.uniform1f(locs.speed, state.speed); gl.uniform1f(locs.scale, state.scale);
+    gl.uniform1f(locs.intensity, state.intensity); gl.uniform1f(locs.specular, state.specular);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+    requestAnimationFrame(render);
+  })(0);
+
+    // === 4. ВЫЕЗЖАЮЩИЙ ПОИСК В ХЭДДЕРЕ ===
+  const searchBox = document.getElementById('headerSearch');
+  const searchBtn = document.getElementById('headerSearchBtn');
+  const searchInput = document.getElementById('headerSearchInput');
+
+  if (searchBox && searchBtn && searchInput) {
+    searchBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = searchBox.classList.toggle('is-open');
+      if (isOpen) {
+        searchInput.focus();
+      } else {
+        searchInput.value = '';
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!searchBox.contains(e.target) && searchBox.classList.contains('is-open')) {
+        searchBox.classList.remove('is-open');
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && searchBox.classList.contains('is-open')) {
+        searchBox.classList.remove('is-open');
+      }
+    });
+  }
+
+    // === 5. ОБЪЁМНЫЙ ПАРАЛЛАКС (КУРСОР + НАКЛОН ТЕЛЕФОНА + СКРОЛЛ) ===
+  const heroSection = document.getElementById('heroBrand');
+  const backPhoto = document.getElementById('backMainPhoto');
+  const frontPhoto = document.getElementById('frontMainPhoto');
+
+  if (heroSection && backPhoto && frontPhoto) {
+    let targetX = 0, targetY = 0;
+    let currentX = 0, currentY = 0;
+    let baseBeta = null;
+
+    // 1. Управление мышью на десктопе
+    window.addEventListener('mousemove', (e) => {
+      targetX = (e.clientX / window.innerWidth) - 0.5;
+      targetY = (e.clientY / window.innerHeight) - 0.5;
+    }, { passive: true });
+
+    // 2. Управление наклоном телефона (гироскоп)
+    function handleOrientation(e) {
+      if (e.gamma === null || e.beta === null) return;
+      if (baseBeta === null) baseBeta = e.beta; // Запоминаем исходный угол держания телефона
+
+      const clampedGamma = Math.max(-30, Math.min(30, e.gamma));
+      const deltaBeta = Math.max(-25, Math.min(25, e.beta - baseBeta));
+
+      targetX = clampedGamma / 60; // от -0.5 до 0.5
+      targetY = deltaBeta / 50;    // от -0.5 до 0.5
+    }
+
+    function initGyroscope() {
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        // Для iOS 13+ запрашиваем доступ при первом касании экрана
+        const requestOnce = () => {
+          DeviceOrientationEvent.requestPermission()
+            .then((state) => {
+              if (state === 'granted') {
+                window.addEventListener('deviceorientation', handleOrientation, { passive: true });
+              }
+            })
+            .catch(() => {});
+          window.removeEventListener('touchstart', requestOnce);
+        };
+        window.addEventListener('touchstart', requestOnce, { passive: true });
+      } else {
+        window.addEventListener('deviceorientation', handleOrientation, { passive: true });
+      }
+    }
+
+    initGyroscope();
+
+    function animateParallax() {
+      currentX += (targetX - currentX) * 0.08;
+      currentY += (targetY - currentY) * 0.08;
+
+      const scrollY = window.scrollY;
+      const heroHeight = heroSection.offsetHeight || window.innerHeight;
+      const scrollProgress = Math.min(Math.max(scrollY / heroHeight, 0), 1);
+
+      const backX = -currentX * 42;
+      const backY = -currentY * 28 + scrollY * 0.25;
+      const backScale = 1.1 + scrollProgress * 0.06;
+      backPhoto.style.transform = `translate3d(${backX}px, ${backY}px, 0) scale(${backScale})`;
+
+      const frontX = currentX * 24;
+      const frontY = currentY * 16 + scrollY * 0.1;
+      frontPhoto.style.transform = `translate3d(calc(-50% + ${frontX}px), ${frontY}px, 0)`;
+
+      requestAnimationFrame(animateParallax);
+    }
+
+    animateParallax();
+  }
+
+
+});
+
+</script>
+
+<!-- Плавающая панель настроек фона -->
+<div class="shader-controls" id="shaderControls">
+  <button class="controls-toggle" id="controlsToggle" title="Настройки фона">
+    <span>🎨 Настройки фона</span>
+    <span class="toggle-icon">▼</span>
+  </button>
+  
+  <div class="controls-body">
+    <div class="control-group">
+      <label>Пресеты</label>
+      <div class="presets-row">
+        <button type="button" class="preset-btn" data-preset="terracotta" title="Терракота и золото" style="background: #dd361d;"></button>
+        <button type="button" class="preset-btn" data-preset="chameleon" title="Бензиновый хамелеон" style="background: linear-gradient(45deg, #dd361d, #19f2e0);"></button>
+        <button type="button" class="preset-btn" data-preset="pearl" title="Жемчужный глянец" style="background: linear-gradient(45deg, #eef2f7, #f5b8d8);"></button>
+        <button type="button" class="preset-btn" data-preset="dark" title="Темный винил" style="background: #141820;"></button>
+      </div>
+    </div>
+
+    <div class="colors-grid">
+      <div class="control-item">
+        <label for="uBase">База</label>
+        <input type="color" id="uBase" value="#dd361d">
+      </div>
+      <div class="control-item">
+        <label for="uCol1">Отблеск 1</label>
+        <input type="color" id="uCol1" value="#ff8c59">
+      </div>
+      <div class="control-item">
+        <label for="uCol2">Отблеск 2</label>
+        <input type="color" id="uCol2" value="#ffadb8">
+      </div>
+      <div class="control-item">
+        <label for="uCol3">Отблеск 3</label>
+        <input type="color" id="uCol3" value="#ffeb8c">
+      </div>
+    </div>
+
+    <div class="control-group">
+      <div class="slider-header">
+        <label for="uSpeed">Скорость волн</label>
+        <span id="valSpeed">0.25</span>
+      </div>
+      <input type="range" id="uSpeed" min="0" max="1" step="0.05" value="0.25">
+    </div>
+
+    <div class="control-group">
+      <div class="slider-header">
+        <label for="uScale">Плотность складок</label>
+        <span id="valScale">2.2</span>
+      </div>
+      <input type="range" id="uScale" min="1.0" max="4.5" step="0.1" value="2.2">
+    </div>
+
+    <div class="control-group">
+      <div class="slider-header">
+        <label for="uIntensity">Яркость переливов</label>
+        <span id="valIntensity">0.65</span>
+      </div>
+      <input type="range" id="uIntensity" min="0.1" max="1.0" step="0.05" value="0.65">
+    </div>
+
+    <div class="control-group">
+      <div class="slider-header">
+        <label for="uSpecular">Сила бликов</label>
+        <span id="valSpecular">0.70</span>
+      </div>
+      <input type="range" id="uSpecular" min="0" max="1.5" step="0.05" value="0.70">
+    </div>
+  </div>
+</div>
+
+<style>
+  .shader-controls {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 200;
+    width: 260px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 12px 32px rgba(20, 28, 45, 0.16);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 18px;
+    color: #141820;
+    overflow: hidden;
+    transition: width 0.25s ease;
+  }
+
+  .shader-controls.is-collapsed {
+    width: auto;
+  }
+
+  .controls-toggle {
+    width: 100%;
+    padding: 12px 16px;
+    background: none;
+    border: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-weight: 600;
+    font-size: 18px;
+    color: #141820;
+    cursor: pointer;
+  }
+
+  .shader-controls.is-collapsed .toggle-icon {
+    transform: rotate(180deg);
+  }
+
+  .controls-body {
+    padding: 0 16px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    border-top: 1px solid rgba(20, 24, 32, 0.08);
+    padding-top: 12px;
+  }
+
+  .shader-controls.is-collapsed .controls-body {
+    display: none;
+  }
+
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .slider-header {
+    display: flex;
+    justify-content: space-between;
+    color: #4a5568;
+    font-weight: 500;
+  }
+
+  .presets-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 2px;
+  }
+
+  .preset-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid #ffffff;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    cursor: pointer;
+    transition: transform 0.15s ease;
+  }
+
+  .preset-btn:hover {
+    transform: scale(1.12);
+  }
+
+  .colors-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  .control-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    color: #4a5568;
+  }
+
+  .control-item input[type="color"] {
+    -webkit-appearance: none;
+    border: none;
+    width: 100%;
+    height: 26px;
+    border-radius: 6px;
+    cursor: pointer;
+    background: none;
+    padding: 0;
+  }
+
+  .control-item input[type="color"]::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+
+  .control-item input[type="color"]::-webkit-color-swatch {
+    border: 1px solid rgba(0,0,0,0.15);
+    border-radius: 6px;
+  }
+
+  .shader-controls input[type="range"] {
+    width: 100%;
+    accent-color: #141820;
+    cursor: pointer;
+  }
+
+  @media (max-width: 640px) {
+    .shader-controls {
+      bottom: 76px; /* Поднимаем над мобильной панелью иконок */
+      right: 16px;
+    }
+  }
+</style>
+
+
+
+</body>
